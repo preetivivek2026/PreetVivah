@@ -34,7 +34,7 @@ Also: `#petals` canvas animation and the `#music-btn` toggle (plays `MUSIC_SRC`,
 - The `#host` link maker has a language dropdown that builds the matching link. Guest names can be typed in Devanagari.
 - `hi.html` differs from `index.html` beyond text: Devanagari fonts and CSS overrides (no letter-spacing, no gradient-clipped text, which cut off vowel signs), names are not split letter by letter, a Hindi-only "परिवारजन" section (families list from the printed card), Hindi quiz/RSVP strings and a Hindi WhatsApp message. Option `value`s (Train, 20 Dec, 10 AM, yes/maybe/no) stay English so the Google Sheet gets consistent data.
 - Both pages share the same script settings and RSVP logic, so a logic change usually needs doing twice.
-- Known differences from the printed card, kept as the site's times/names on purpose: the card lists the itinerary with slightly different times and "हल्दी" instead of "कार्निवल"; the card text "सौ. राजकुमारजी सा." is copied as printed.
+- Known differences from the printed card, kept as the site's times/names on purpose: the card lists the itinerary with slightly different times and "हल्दी" instead of "कार्निवल"; the card prints "सौ. राजकुमारजी सा." but the site uses the correct "सौ. राजकुमारीजी सा." (English: "Smt Rajkumari Ji – Sri Ashok Kumar Ji").
 
 ## Settings (top of the `<script>` in index.html)
 
