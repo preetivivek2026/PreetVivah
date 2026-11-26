@@ -1599,6 +1599,7 @@
   const SITE_BASE = SITE_URL.replace(/\/(?:index|hi)(?:\.html)?$/, '/');   // folder holding both language versions
   const RSVP_WHATSAPP = '';   // host's WhatsApp number with country code, digits only, e.g. '919876543210'. Empty = guest picks a chat.
   const RSVP_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxmXjSdL7EvrrnNmUtWVs0fWw1VEeqGaG_Qr5-XpswH_B3dCH3w4KqrqaxWzCwcOVg/exec'; // Google Apps Script web app /exec URL (see apps-script/Code.gs). Empty = WhatsApp only.
+  const FAMILY_RSVP_SHEET_URL = 'https://script.google.com/macros/s/AKfycbyi1BwOuag-jL0DhttsaK-HQYTl0DEpB2CwiIRj72o5I6pgFVzvs98rKAs2pWwYcDyjpQ/exec'; // /exec URL of the separate sheet for Vivek's papa's shared link (&side=family). Empty = those RSVPs go to RSVP_SHEET_URL.
   const PHOTOS_URL = 'https://drive.google.com/drive/folders/12tHtBnB9lh79B_BhfRkSmWHGX4RY3Rhm?usp=drive_link';      // Google Drive folder link where guests add the moments they captured. Empty = "coming soon".
   const MUSIC_SRC = 'aaj_sajeya.mp3';       // optional audio file path, e.g. 'music.mp3'. Empty = the built-in piano ballad.
   {
@@ -1642,10 +1643,14 @@
     $('dear').textContent = 'प्रिय ' + guest + ',';
     $('dear').hidden = false;
   }
-  // Vivek's friends' links carry &side=vivek: the closing invitation then comes from Kanish instead of Shaurya
+  // Vivek's friends' links carry &side=vivek: the closing invitation then comes from Kanish instead of Shaurya.
+  // Vivek's papa's shared link (no guest name) carries side=family: Kanish too, and its RSVPs go to FAMILY_RSVP_SHEET_URL.
   const rawSide = params.get('side') || qs.get('side') || '';
-  if (link) store.set('side', rawSide === 'vivek' ? 'vivek' : '');
-  if ((link ? rawSide : store.get('side')) === 'vivek') {
+  const sideFromUrl = !!link || rawSide === 'family';
+  if (sideFromUrl) store.set('side', rawSide === 'vivek' || rawSide === 'family' ? rawSide : '');
+  const side = sideFromUrl ? rawSide : store.get('side');
+  const rsvpUrl = side === 'family' && FAMILY_RSVP_SHEET_URL ? FAMILY_RSVP_SHEET_URL : RSVP_SHEET_URL;
+  if (side === 'vivek' || side === 'family') {
     const fig = document.querySelector('.shaurya');
     fig.querySelector('img').src = 'images/closing-kanish.webp';
     fig.querySelector('img').alt = 'तारों भरे आसमान में ऊपर उठाया गया नन्हा कनिश';
@@ -1987,7 +1992,7 @@
   if (guest && !$('rsvp-name').value) $('rsvp-name').value = guest;
   // A personalised link already says who is replying, so the name box is hidden and the link's name is used
   if (guest) $('rsvp-name').closest('.field').style.display = 'none';
-  if (!RSVP_SHEET_URL) $('rsvp-submit').textContent = 'मेरा RSVP तैयार करें';
+  if (!rsvpUrl) $('rsvp-submit').textContent = 'मेरा RSVP तैयार करें';
   // Guest count is limited by the personal link (default 1–6)
   {
     const sel = $('rsvp-count');
@@ -2035,7 +2040,7 @@
   function setStatus(r) {
     const sheet = $('rsvp-sheet');
     sheet.hidden = true;
-    if (!RSVP_SHEET_URL) {
+    if (!rsvpUrl) {
       $('rsvp-status').textContent = 'आपका उत्तर इस डिवाइस पर सहेज लिया गया है।';
     } else if (r.sent === 'saved') {
       $('rsvp-status').textContent = 'आपका RSVP परिवार तक पहुँच गया है। आप इसे कभी भी बदल सकते हैं।';
@@ -2053,7 +2058,7 @@
     if (pic) $('rsvp-pic').src = pic;
     $('rsvp-pic').hidden = !pic;
     $('rsvp-thanks').textContent = r.attending === 'yes' ? 'आपसे वहाँ मिलते हैं, ' + first + '!' : r.attending === 'maybe' ? 'आशा है आप आएँगे, ' + first + '!' : 'हमें आपकी कमी खलेगी, ' + first;
-    if (RSVP_SHEET_URL) $('rsvp-sheet').href = RSVP_SHEET_URL + '?' + sheetParams(r);
+    if (rsvpUrl) $('rsvp-sheet').href = rsvpUrl + '?' + sheetParams(r);
     setStatus(r);
     form.hidden = true;
     $('rsvp-done').hidden = false;
@@ -2063,7 +2068,7 @@
   async function sendToSheet(r) {
     $('rsvp-status').textContent = 'आपका RSVP भेजा जा रहा है…';
     try {
-      await fetch(RSVP_SHEET_URL, { method: 'POST', mode: 'no-cors', body: sheetParams(r) });
+      await fetch(rsvpUrl, { method: 'POST', mode: 'no-cors', body: sheetParams(r) });
       r.sent = 'saved';
     } catch { r.sent = ''; }
     local.set(r);
@@ -2097,7 +2102,7 @@
     local.set(r);
     showDone(r);
     toRsvp();
-    if (RSVP_SHEET_URL) sendToSheet(r);
+    if (rsvpUrl) sendToSheet(r);
   });
   $('rsvp-edit').addEventListener('click', () => { $('rsvp-done').hidden = true; $('rsvp-intro').hidden = false; form.hidden = false; toRsvp(); });
   const saved = local.get();
