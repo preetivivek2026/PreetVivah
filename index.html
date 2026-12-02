@@ -1623,6 +1623,11 @@
     guestName = store.get('guestName') || '';
     guest = guestName ? slugToName(guestName) : '';
   }
+  // Hindi-first links can also carry the English spelling: …#guestName=श्री-मनोजजी-बोरा&en=Manojji-Bora (shown on the English page).
+  const rawEn = (params.get('en') || qs.get('en') || '').trim();
+  const enSlug = link ? (/^[A-Za-z0-9.-]+$/.test(rawEn) ? rawEn : '') : store.get('guestNameEn') || '';
+  if (link) store.set('guestNameEn', enSlug);
+  if (guest && enSlug) guest = slugToName(enSlug);
   if (guest) maxGuests = Math.min(Math.max(parseInt(link ? link[2] : store.get('max'), 10) || 6, 1), 20);
   if (guest) {
     $('seal-dear').textContent = 'Dear ' + guest;
