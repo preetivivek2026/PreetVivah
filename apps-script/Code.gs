@@ -10,7 +10,9 @@ function save_(p) {
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
-    const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+    // RSVPs go to a tab named "rsvp" (any case) when the sheet has one, otherwise to the first tab.
+    const book = SpreadsheetApp.getActiveSpreadsheet();
+    const sheet = book.getSheets().find(t => t.getName().trim().toLowerCase() === 'rsvp') || book.getSheets()[0];
     if (sheet.getLastRow() === 0) sheet.appendRow(HEADERS);
     else sheet.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]);   // keep headers current for existing sheets
     sheet.setFrozenRows(1);

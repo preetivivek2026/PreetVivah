@@ -1600,6 +1600,7 @@
   const RSVP_WHATSAPP = '';   // host's WhatsApp number with country code, digits only, e.g. '919876543210'. Empty = guest picks a chat.
   const RSVP_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxmXjSdL7EvrrnNmUtWVs0fWw1VEeqGaG_Qr5-XpswH_B3dCH3w4KqrqaxWzCwcOVg/exec'; // Google Apps Script web app /exec URL (see apps-script/Code.gs). Empty = WhatsApp only.
   const FAMILY_RSVP_SHEET_URL = 'https://script.google.com/macros/s/AKfycbyi1BwOuag-jL0DhttsaK-HQYTl0DEpB2CwiIRj72o5I6pgFVzvs98rKAs2pWwYcDyjpQ/exec'; // /exec URL of the separate sheet for Vivek's papa's shared link (&side=family). Empty = those RSVPs go to RSVP_SHEET_URL.
+  const RANKA_RSVP_SHEET_URL = ''; // /exec URL of the separate sheet for Preeti's papa's guest list (links carry &side=ranka; their "rsvp" tab). Empty = those RSVPs go to RSVP_SHEET_URL.
   const PHOTOS_URL = 'https://drive.google.com/drive/folders/12tHtBnB9lh79B_BhfRkSmWHGX4RY3Rhm?usp=drive_link';      // Google Drive folder link where guests add the moments they captured. Empty = "coming soon".
   const MUSIC_SRC = 'aaj_sajeya.mp3';       // optional audio file path, e.g. 'music.mp3'. Empty = the built-in piano ballad.
   {
@@ -1645,11 +1646,13 @@
   }
   // Vivek's friends' links carry &side=vivek: the closing invitation then comes from Kanish instead of Shaurya.
   // Vivek's papa's shared link (no guest name) carries side=family: Kanish too, and its RSVPs go to FAMILY_RSVP_SHEET_URL.
+  // Preeti's papa's guest links carry &side=ranka: Shaurya stays, and their RSVPs go to RANKA_RSVP_SHEET_URL.
   const rawSide = params.get('side') || qs.get('side') || '';
   const sideFromUrl = !!link || rawSide === 'family';
-  if (sideFromUrl) store.set('side', rawSide === 'vivek' || rawSide === 'family' ? rawSide : '');
+  if (sideFromUrl) store.set('side', ['vivek', 'family', 'ranka'].includes(rawSide) ? rawSide : '');
   const side = sideFromUrl ? rawSide : store.get('side');
-  const rsvpUrl = side === 'family' && FAMILY_RSVP_SHEET_URL ? FAMILY_RSVP_SHEET_URL : RSVP_SHEET_URL;
+  const rsvpUrl = side === 'family' && FAMILY_RSVP_SHEET_URL ? FAMILY_RSVP_SHEET_URL
+    : side === 'ranka' && RANKA_RSVP_SHEET_URL ? RANKA_RSVP_SHEET_URL : RSVP_SHEET_URL;
   if (side === 'vivek' || side === 'family') {
     const fig = document.querySelector('.shaurya');
     fig.querySelector('img').src = 'images/closing-kanish.webp';
