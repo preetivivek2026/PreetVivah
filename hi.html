@@ -711,6 +711,7 @@
     text-shadow: 0 0 1px var(--gold-light), 0 0 14px var(--gold-glow), 0 0 30px var(--gold-glow); }
   .dear::before, .dear::after { content: "\2726"; position: absolute; top: 50%; font-size: .4em; color: var(--gold); text-shadow: 0 0 8px var(--gold-glow); animation: twinkle-dear 2.4s ease-in-out infinite; }
   .dear::before { left: 0; } .dear::after { right: 0; animation-delay: 1.2s; }
+  .dear { font-size: var(--step-2); line-height: 1.3; text-wrap: balance; }   /* Devanagari names run long: smaller than the English page */
   @keyframes twinkle-dear { 0%, 100% { opacity: .45; transform: translateY(-50%) scale(.8); } 50% { opacity: 1; transform: translateY(-50%) scale(1.25) rotate(45deg); } }
   @media (prefers-reduced-motion: reduce) { .dear::before, .dear::after { animation: none; transform: translateY(-50%); } }
   /* Gold dust that bursts from the seal when the invite opens */
